@@ -2,8 +2,31 @@
 #include <string.h>
 #define BUF_SIZE 65536
 
+void goThruData(char *inp, FILE *ifp, FILE *dfp);
+
 int main(int argc, char *argv[]){
 
+  FILE *nifp = fopen("./dict/index.noun", "r");
+  FILE *ndfp = fopen("./dict/data.noun", "r");
+  FILE *adjifp = fopen("./dict/index.adj", "r");
+  FILE *adjdfp = fopen("./dict/data.adj", "r");
+  FILE *advifp = fopen("./dict/index.adv", "r");
+  FILE *advdfp = fopen("./dict/data.adv", "r");
+  FILE *vifp = fopen("./dict/index.verb", "r");
+  FILE *vdfp = fopen("./dict/data.verb", "r");
+  
+  goThruData(argv[1], nifp, ndfp);
+  goThruData(argv[1], advifp, advdfp);
+  goThruData(argv[1], adjifp, adjdfp);
+  goThruData(argv[1], vifp, vdfp);
+
+  fclose(nifp);
+  fclose(ndfp);
+  fclose(adjifp);
+  fclose(adjdfp);
+}
+
+void goThruData(char *inp, FILE *ifp, FILE *dfp){
   char s[BUF_SIZE];
   char word[BUF_SIZE];
   char type;
@@ -14,15 +37,33 @@ int main(int argc, char *argv[]){
   int rem_cnt;
   char rem[BUF_SIZE];
 
-
-  FILE *ifp = fopen("./dict/index.noun", "r");
-  FILE *dfp = fopen("./dict/data.noun", "r");
-
   while(fgets(s, BUF_SIZE, ifp) != NULL){
     sscanf(s, "%s %c %d %d %n", &word, &type, &synset_cnt, &p_cnt, &rem_cnt);
 
-    if(strcmp(argv[1], word) == 0){
+    if(strcmp(inp, word) == 0){
       char p_symbols[p_cnt];
+      switch (type) {
+        case 'n':{
+          printf("Noun\n");
+          break;
+        }
+        case 'a':{
+          printf("Adjective\n");
+          break;
+        }
+        case 'r':{
+          printf("Adverb\n");
+          break;
+        }
+        case 'v':{
+          printf("Verb\n");
+          break;
+        }
+        default:{
+          printf("Unknown Type\n");
+          break;
+        }
+      }
 
       for(int i = 0; i < p_cnt; i++){ 
         int temp;
@@ -52,11 +93,7 @@ int main(int argc, char *argv[]){
         char *info = strtok(meaning, "|");
         char *gloss = strtok(NULL, "|");
         printf("%s",gloss);
-
       }      
     }
   }
-
-  fclose(ifp);
 }
-
